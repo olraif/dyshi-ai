@@ -9,6 +9,7 @@ on:
       - .github/workflows/publish.yml
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -37,15 +38,6 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Mobile and desktop browser tests
         run: python tests/browser_test.py
-  deploy:
-    needs: test
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
       - name: Prepare site
         run: |
@@ -55,6 +47,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4

@@ -31,4 +31,19 @@ elapsed=duration;endSession('done');assert.equal(page,'feedback');finish('skip')
 openFamily('equal');startNow();assert.equal(page,'session');elapsed=4;endSession('stop');assert.equal(db.history.length,1);assert.equal(xp(),20);
 openFamily('equal');startNow();elapsed=4;endSession('discomfort');assert.equal(db.history.length,2);assert.equal(xp(),20);assert.ok(rejected(byId('55')));
 console.log('PASS: registry, all variants, phase boundaries, whole cycles, consent, optional feedback, stop and XP');
+// Independent expectations for all 30 explicit configurations.
+const expected={'55':[5,5],'44':[4,4],'33':[3,3],'66':[6,6],'55half':[5.5,5.5],'55m':[5,5],'33m':[3,3],'46':[4,6],'36':[3,6],'34':[3,4],'45':[4,5],'35':[3,5],'24':[2,4],'46m':[4,6],'34m':[3,4],freeex:[30],box:[4,4,4,4],box33:[3,3,3,3],'336':[3,3,6],'478':[4,7,8],pursed:[2,4],humming:[3,5],om:[3,5],alternate:[3,3,3,3],natural:[30],quiet:[30],belly:[30],ribs:[30],count:[30],soham:[30]};
+assert.equal(Object.keys(expected).length,techniques.length);
+for(const [id,p] of Object.entries(expected))assert.equal(JSON.stringify(byId(id).pattern),JSON.stringify(p),id+' exact pattern');
+for(const id of ['55m','33m','46m','34m','478','pursed','om'])assert.equal(byId(id).route,'mouth');
+assert.equal(labelsFor(byId('478')).join('|'),'Вдох носом|Пауза|Выдох ртом');
+assert.equal(labelsFor(byId('alternate')).join('|'),'Вдох левой ноздрёй|Выдох правой ноздрёй|Вдох правой ноздрёй|Выдох левой ноздрёй');
+assert.ok(Math.max(...durations(byId('478')))<=76);
+assert.ok(ACCESS.allUnlocked);
+assert.ok(!ranked('focus').some(t=>t.id==='box'||t.id==='alternate'));
+query='4-4';openFamily('equal');assert.equal(chosen.id,'44');query='';
+db.rulesAccepted=true;db.holdsAccepted=false;openFamily('square');startNow();assert.equal(page,'holdConsent');document.getElementById('consent').checked=true;acceptHolds();assert.equal(page,'session');
+elapsed=duration;endSession('done');assert.equal(db.history.length,3);go('library');assert.equal(db.history.length,3);assert.equal(db.history.at(-1).feedback,null);
+openFamily('natural');assert.ok(root.innerHTML.includes('Тихое носовое дыхание'));
+console.log('PASS: independent protocol patterns, route, hold safety, selection, autosave, no paywall');
 `,context);

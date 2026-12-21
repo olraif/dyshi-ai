@@ -8,6 +8,7 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={'width':width,'height':height})
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))
+        page.clock.install()
         page.goto(url)
         assert page.get_by_role('heading',name='Дыхательные практики').is_visible()
         assert page.locator('.tech').count()==page.evaluate('families.length')
@@ -20,10 +21,20 @@ with sync_playwright() as p:
         page.locator('#consent').check()
         page.get_by_role('button',name='Принять и начать',exact=True).click()
         assert page.locator('#phase').is_visible()
+        page.clock.run_for(1000)
+        assert 0.8 <= page.evaluate('elapsed') <= 1.5
+        assert page.locator('#leftN').get_attribute('class')=='on'
         page.get_by_role('button',name='Пауза',exact=True).click()
+        paused=page.evaluate('elapsed')
+        page.clock.run_for(1000)
+        assert page.evaluate('elapsed')==paused
         page.get_by_role('button',name='Продолжить',exact=True).click()
         page.get_by_role('button',name='Стоп',exact=True).click()
         assert page.get_by_role('heading',name='Дыхательные практики').is_visible()
+        page.locator('#search').fill('4-4')
+        page.locator('.tech').filter(has_text='Равное дыхание').click()
+        assert page.evaluate('chosen.id')=='44'
+        page.evaluate('go("library")')
         page.locator('#search').fill('')
         for family in page.evaluate('families.map(f=>({id:f.id,ids:f.ids}))'):
             page.evaluate('(id)=>openFamily(id)',family['id'])
